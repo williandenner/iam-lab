@@ -40,3 +40,11 @@ Objetivo: praticar, documentar e automatizar o que um engenheiro de IAM faz no d
 ## Segurança do repositório
 - Nenhum segredo, chave privada, ID de tenant ou export vai para o Git (ver `.gitignore`).
 - A chave privada do certificado é não exportável e fica só na máquina do lab.
+
+**O que quebrei e consertei**
+- Revoguei de propósito o consentimento do `Policy.Read.All` e rodei o export.
+- Resultado: 403 nas políticas, mas o script **continuou** e salvou o Acesso Condicional como lista vazia, um export errado com cara de certo.
+- Primeira correção (`$ErrorActionPreference = 'Stop'`) **não funcionou**: os cmdlets do Graph vêm de um módulo e não herdam essa preferência do script.
+- Correção que funcionou: `-ErrorAction Stop` em cada cmdlet do Graph, mais `try/finally` para sempre desconectar.
+- Teste: sem a permissão, o script para no erro e não diz "concluído". Com a permissão restaurada, exporta as 6 políticas.
+- Lição: um script que falha em silêncio é pior que um que para com erro.
