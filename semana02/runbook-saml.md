@@ -38,10 +38,15 @@ Formato: sintoma → causa → como confirmar → solução.
 - **Como confirmar:** a barra de endereço mostra a URL de resposta do app (`/SAML/Consume/...`), e o DevTools mostra a asserção sendo enviada (POST com SAMLResponse).
 - **Lição:** um erro depois do redirecionamento para o app é problema do app, não do Entra.
 
-## A testar
-- **AADSTS50011:** URL de resposta (Reply URL) diferente da configurada no Entra. É o erro de SAML mais comum.
 
 ## Como ler uma asserção
 1. Capturar o SAMLResponse no DevTools (aba Rede → POST para a URL de resposta → Carga).
 2. Decodificar o Base64 no PowerShell, na máquina local (nunca em site de terceiros).
 3. Conferir: Issuer, Audience, NameID e formato, Recipient, validade (NotOnOrAfter), assinatura e atributos.
+
+## 7. AADSTS50011 — URL de resposta não confere
+- **Sintoma:** depois do login (usuário, senha e MFA), o Entra mostra: "The reply URL '...' specified in the request does not match the reply URLs configured for the application". Nenhuma asserção é enviada ao app.
+- **Causa:** o app pediu a resposta num endereço que não está cadastrado na URL de Resposta do Entra (barra a mais, http x https, ID diferente, URL nova do fornecedor).
+- **Como confirmar:** comparar a URL citada na mensagem com Logon único → Configuração Básica → URL de Resposta.
+- **Solução:** confirmar com o fornecedor que a URL é legítima e cadastrar exatamente ela.
+- **Por que o Entra bloqueia:** se aceitasse qualquer endereço, um atacante poderia receber a asserção da vítima. O Entra só entrega a asserção em URLs cadastradas pelo admin; no teste, o bloqueio veio depois do login, antes de qualquer envio.
